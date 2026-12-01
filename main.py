@@ -3,26 +3,26 @@ U=os.environ.get("MAKEFUN_ENV_URL") or exit()
 h,p=U[7:].split(":");C=H.HTTPConnection(h,int(p))
 F="abcdefgh";R=range(32)
 A=[[(r+a)*4+((f+b)>>1) if 0<=r+a<8 and 0<=f+b<8 else -1 for a,b in((1,-1),(1,1),(-1,-1),(-1,1))]for s in R for r,f in[(s//4,(s%4)*2+(s//4&1))]]
-PM=[[0,3,6,10,15,21,28,0][s//4]+(3 if s%4 in(1,2)else-2)+(6*(s<4))for s in R]
+PM=[[0,3,6,10,15,21,28,0][s//4]+(3 if 0<s%4<3 else-2)+6*(s<4)for s in R]
 PK=[6-abs(s//4-3)-abs(s%4*2+(s//4&1)-3)for s in R]
-NB=14000;TT={};ND=[0];KI=[0]*96;RB=[0]
+NB=14000;TT={};ND=[0];KI=[0]*96;RB=[0];HS=[0]*32
 class AB(Exception):pass
 def ev(bm,bk,wm,wk):
  s=0
  for b,v,T,g,M in((bm,1,PM,1,0),(bk,2,PK,1,0),(wm,1,PM,-1,1),(wk,2,PK,-1,1)):
   while b:
-   t=b&-b;b^=t;i=t.bit_length()-1;s+=g*(100*v+T[(7-i//4)*4+i%4 if M else i])
+   t=b&-b;b^=t;i=t.bit_length()-1;s+=g*(50*v+50+T[28-i//4*4+i%4 if M else i])
  a,b2,c,d2=map(int.bit_count,(bm,bk,wm,wk))
- m=100*(a-c)+200*(b2-d2);n=a+b2+c+d2
+ m=100*(a-c)+150*(b2-d2);n=a+b2+c+d2
  return s+m*(24-n)//48
 def jp(s,om,ok,em,ek,oc,eo,pa,ca,kg,sd,cp):
  f=0
- for d in (range(4) if kg else (range(2) if sd==0 else range(2,4))):
-  m=A[s][d];l=A[m][d] if m>=0 else -1
-  if m>=0 and l>=0 and (eo>>m)&1 and not (oc>>l)&1:
+ for d in(range(4)if kg else range(2*sd,2*sd+2)):
+  m=A[s][d];l=A[m][d]
+  if m>=0 and l>=0 and eo>>m&1 and ~oc>>l&1:
    f=1;u=~(1<<s);w=~(1<<m);no=oc&u&w|(1<<l);ne=eo&w
    o2=om&u;o3=ok&u;n2=em&w;n3=ek&w
-   cr=l>=28 if sd==0 else l<4
+   cr=l//4==7-sd*7
    if kg:o3|=1<<l
    elif cr:cp.append((pa+(l,),ca+(m,)));continue
    else:o2|=1<<l
@@ -38,7 +38,7 @@ def gen(bm,bk,wm,wk,sd):
  mv=[];q=om|ok
  while q:
   t=q&-q;q^=t;s=t.bit_length()-1;kg=(ok>>s)&1
-  for d in (range(4) if kg else (range(2) if sd==0 else range(2,4))):
+  for d in(range(4)if kg else range(2*sd,2*sd+2)):
    m=A[s][d]
    if m>=0 and not (oc>>m)&1:mv.append(((s,m),()))
  return mv
@@ -50,7 +50,7 @@ def ap(bm,bk,wm,wk,sd,pa,ca):
  else:bm|=1<<t
  return (wm,wk,bm,bk) if sd else (bm,bk,wm,wk)
 def order(mv,tm,ply):
- return sorted(mv,key=lambda m:-(1200*len(m[1])+(10**7 if m[0]==tm else 9000 if m[0][0]*32+m[0][-1]==KI[ply] else 0)))
+ return sorted(mv,key=lambda m:-(1200*len(m[1])+HS[m[0][-1]]+10**7*(m[0]==tm)+9000*(m[0][0]*32+m[0][-1]==KI[ply])))
 def sr(bm,bk,wm,wk,sd,d,a,b,nc,ply):
  ND[0]+=1
  if ND[0]>NB:raise AB
@@ -81,9 +81,9 @@ def sr(bm,bk,wm,wk,sd,d,a,b,nc,ply):
   q=ap(bm,bk,wm,wk,sd,pa,ca);v=-sr(q[0],q[1],q[2],q[3],1-sd,d-1,-b,-a,0 if ca else nc+1,ply+1)
   if v>a:
    a=v;best=(pa,ca)
-   if a>=b:break
+   if a>=b:HS[pa[-1]]+=d*d;break
  if best:KI[ply]=best[0][0]*32+best[0][-1];RB[0]=best if ply==0 else RB[0]
- TT[k]=(d,a,2 if a<=ao else 1 if a>=b else 0,best[0] if best else None)
+ TT[k]=(d,a,(a<=ao)*2+(a>=b),best[0] if best else None)
  return a
 def choose(bm,bk,wm,wk,sd,nc):
  mv=gen(bm,bk,wm,wk,sd)
